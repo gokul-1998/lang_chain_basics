@@ -47,9 +47,22 @@ def divide(a: int, b: int) -> float:
     """
     return a / b
 
+from email_sender import send_email
+@tool
+def send_email_tool(receiver_email: str, subject: str, message: str) -> str:
+    """Send an email function.
+    
+    Args:
+        receiver_email: The email address of the recipient
+        subject: The subject of the email
+        message: The content of the email
+    """
+    send_email(receiver_email, subject, message)
+    return "Email sent successfully!"
+
 
 # Augment the LLM with tools
-tools = [add, multiply, divide]
+tools = [add, multiply, divide, send_email_tool]
 tools_by_name = {tool.name: tool for tool in tools}
 model_with_tools = model.bind_tools(tools)
 
@@ -76,7 +89,7 @@ def llm_call(state: dict):
             model_with_tools.invoke(
                 [
                     SystemMessage(
-                        content="You are a helpful assistant tasked with performing arithmetic on a set of inputs."
+                        content="You are a helpful AI assistant. You can answer general queries, provide recipes, perform arithmetic, and send emails."
                     )
                 ]
                 + state["messages"]
@@ -149,7 +162,7 @@ display(Image(agent.get_graph(xray=True).draw_mermaid_png()))
 
 # Invoke
 from langchain.messages import HumanMessage
-messages = [HumanMessage(content="Add 3 and 4. and multiply the result by 5. and divide by 2")]
+messages = [HumanMessage(content="send me a recipe for mushroom biriyani as i am hungry now, gokulakrishnan.msamy@gmail.com")]
 messages = agent.invoke({"messages": messages})
 for m in messages["messages"]:
     m.pretty_print()
